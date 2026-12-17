@@ -1,0 +1,22 @@
+<app-page-header title="Categories" subtitle="Browse our wide range of categories" icon="fa-layer-group" gradient="from-primary-600 to-emerald-500" [crumbs]="[{ label: 'Categories' }]" />
+
+<section class="container-x py-10">
+  <div class="grid grid-cols-2 gap-5 md:grid-cols-3 lg:grid-cols-5">
+    @if (isLoading()) {
+      @for (i of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]; track i) {
+        <div class="card h-72 animate-pulse bg-gray-50"></div>
+      }
+    }
+    @for (c of categories(); track c._id) {
+      <a [routerLink]="['/categories', c._id]" class="card group overflow-hidden transition hover:-translate-y-1 hover:shadow-lg">
+        <div class="h-52 overflow-hidden bg-gray-50">
+          <img [src]="c.image" [alt]="c.name" loading="lazy" class="h-full w-full object-cover transition duration-300 group-hover:scale-105" />
+        </div>
+        <div class="p-4">
+          <h3 class="font-semibold text-gray-900 group-hover:text-primary-600">{{ c.name }}</h3>
+          <p class="mt-1 text-xs text-gray-500">{{ subsOf(c._id).length }} subcategories</p>
+        </div>
+      </a>
+    }
+  </div>
+</section>

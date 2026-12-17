@@ -1,0 +1,88 @@
+<section class="bg-gray-50 py-10">
+  <div class="container-x">
+    <nav class="mb-4 text-sm text-gray-500">
+      <a routerLink="/home" class="hover:text-primary-600">Home</a> / <span class="text-gray-900">My Account</span>
+    </nav>
+
+    <div class="card mb-8 flex flex-wrap items-center gap-4 p-6">
+      <span class="flex h-16 w-16 items-center justify-center rounded-full bg-primary-600 text-2xl font-bold uppercase text-white">{{ user()?.name?.charAt(0) }}</span>
+      <div class="flex-1">
+        <h1 class="text-2xl font-bold text-gray-900">{{ user()?.name }}</h1>
+        <p class="text-gray-500">{{ user()?.email }}</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <a routerLink="/allorders" class="btn-outline px-4 py-2 text-sm"><i class="fa-solid fa-box"></i> My orders</a>
+        <a routerLink="/wishlist" class="btn-outline px-4 py-2 text-sm"><i class="fa-regular fa-heart"></i> Wishlist</a>
+        <a routerLink="/change-password" class="btn-outline px-4 py-2 text-sm"><i class="fa-solid fa-key"></i> Change password</a>
+      </div>
+    </div>
+
+    <div class="grid gap-8 lg:grid-cols-2">
+      <!-- ===== My information ===== -->
+      <form [formGroup]="profileForm" (ngSubmit)="saveProfile()" class="card space-y-4 p-6" novalidate>
+        <h2 class="text-xl font-bold text-gray-900"><i class="fa-regular fa-user me-2 text-primary-600"></i>My information</h2>
+        <div>
+          <label for="pname" class="form-label">Full name</label>
+          <input id="pname" formControlName="name" class="form-input" [class.border-red-500]="bad('profile', 'name')" />
+          @if (bad('profile', 'name')) { <p class="form-error">At least 3 characters</p> }
+        </div>
+        <div>
+          <label for="pemail" class="form-label">Email</label>
+          <input id="pemail" type="email" formControlName="email" class="form-input" [class.border-red-500]="bad('profile', 'email')" />
+          @if (bad('profile', 'email')) { <p class="form-error">Please enter a valid email</p> }
+        </div>
+        <div>
+          <label for="pphone" class="form-label">Phone</label>
+          <input id="pphone" type="tel" formControlName="phone" class="form-input" placeholder="01012345678" [class.border-red-500]="bad('profile', 'phone')" />
+          @if (bad('profile', 'phone')) { <p class="form-error">Enter an Egyptian mobile number</p> }
+        </div>
+        <button type="submit" class="btn-primary" [disabled]="savingProfile()">
+          @if (savingProfile()) { <i class="fa-solid fa-spinner fa-spin"></i> } Save changes
+        </button>
+      </form>
+
+      <!-- ===== Addresses ===== -->
+      <div class="card p-6">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xl font-bold text-gray-900"><i class="fa-solid fa-location-dot me-2 text-primary-600"></i>My addresses</h2>
+          <button type="button" (click)="showAddressForm.set(!showAddressForm())" class="btn-outline px-3 py-2 text-sm">
+            <i class="fa-solid" [class.fa-plus]="!showAddressForm()" [class.fa-xmark]="showAddressForm()"></i> {{ showAddressForm() ? 'Cancel' : 'Add' }}
+          </button>
+        </div>
+
+        @if (showAddressForm()) {
+          <form [formGroup]="addressForm" (ngSubmit)="addAddress()" class="mt-5 grid gap-3 rounded-xl bg-gray-50 p-4 sm:grid-cols-2" novalidate>
+            <input formControlName="name" class="form-input" placeholder="Name (Home, Work...)" aria-label="Address name" [class.border-red-500]="bad('address', 'name')" />
+            <input formControlName="city" class="form-input" placeholder="City" aria-label="City" [class.border-red-500]="bad('address', 'city')" />
+            <input formControlName="details" class="form-input sm:col-span-2" placeholder="Street, building, apartment" aria-label="Details" [class.border-red-500]="bad('address', 'details')" />
+            <div>
+              <input formControlName="phone" type="tel" class="form-input" placeholder="01012345678" aria-label="Phone" [class.border-red-500]="bad('address', 'phone')" />
+              @if (bad('address', 'phone')) { <p class="form-error">Egyptian mobile number</p> }
+            </div>
+            <button type="submit" class="btn-primary" [disabled]="savingAddress()">
+              @if (savingAddress()) { <i class="fa-solid fa-spinner fa-spin"></i> } Save address
+            </button>
+          </form>
+        }
+
+        <ul class="mt-5 space-y-3">
+          @for (a of addresses(); track a._id) {
+            <li class="flex items-start gap-3 rounded-xl border border-gray-100 p-4">
+              <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-50 text-primary-600"><i class="fa-solid fa-house"></i></span>
+              <div class="flex-1 text-sm">
+                <p class="font-semibold text-gray-900">{{ a.name }}</p>
+                <p class="text-gray-600">{{ a.details }}, {{ a.city }}</p>
+                <p class="text-gray-500">{{ a.phone }}</p>
+              </div>
+              <button type="button" (click)="removeAddress(a)" [disabled]="removing() === a._id" class="flex h-9 w-9 items-center justify-center rounded-lg text-red-500 hover:bg-red-50" aria-label="Delete address">
+                @if (removing() === a._id) { <i class="fa-solid fa-spinner fa-spin"></i> } @else { <i class="fa-regular fa-trash-can"></i> }
+              </button>
+            </li>
+          } @empty {
+            <li class="py-8 text-center text-sm text-gray-500">No saved addresses yet.</li>
+          }
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>

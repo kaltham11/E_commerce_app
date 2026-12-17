@@ -1,0 +1,149 @@
+{
+  "users": [
+  {
+    "id": 1,
+    "name": "Admin",
+    "email": "admin@store.com",
+    "password": "123456",
+    "phone": "96890000000",
+    "role": "admin"
+  },
+  {
+    "id": 2,
+    "name": "Ahmed Ali",
+    "email": "ahmed@gmail.com",
+    "password": "123456",
+    "phone": "96891234567",
+    "role": "customer"
+  },
+  {
+    "id": 3,
+    "name": "Tech Store Seller",
+    "email": "tech@seller.com",
+    "password": "123456",
+    "phone": "96892345678",
+    "role": "seller",
+    "storeId": 1
+  },
+  {
+    "id": 4,
+    "name": "Mobile World Seller",
+    "email": "mobile@seller.com",
+    "password": "123456",
+    "phone": "96893456789",
+    "role": "seller",
+    "storeId": 2
+  },
+  {
+    "id": 5,
+    "name": "Gadget House Seller",
+    "email": "gadget@seller.com",
+    "password": "123456",
+    "phone": "96894567890",
+    "role": "seller",
+    "storeId": 3
+  }
+],
+
+  "stores": [
+    { "id": 1, "name": "Tech Store", "rating": 4.7 },
+    { "id": 2, "name": "Mobile World", "rating": 4.6 },
+    { "id": 3, "name": "Gadget House", "rating": 4.8 }
+  ],
+
+  "categories": [
+    { "id": 1, "name": "Mobiles", "icon": "📱", "slug": "mobiles", "image": "https://picsum.photos/seed/mobile/400/300", "isActive": true },
+    { "id": 2, "name": "Laptops", "icon": "💻", "slug": "laptops", "image": "https://picsum.photos/seed/laptop/400/300", "isActive": true },
+    { "id": 3, "name": "Accessories", "icon": "🎧", "slug": "accessories", "image": "https://picsum.photos/seed/accessories/400/300", "isActive": true },
+    { "id": 4, "name": "Smart Watches", "icon": "⌚", "slug": "smart-watches", "image": "https://picsum.photos/seed/watch/400/300", "isActive": true },
+    { "id": 5, "name": "Gaming", "icon": "🎮", "slug": "gaming", "image": "https://picsum.photos/seed/gaming/400/300", "isActive": true },
+    { "id": 6, "name": "Audio", "icon": "🎧", "slug": "audio", "image": "https://picsum.photos/seed/audio/400/300", "isActive": true },
+    { "id": 7, "name": "Cameras", "icon": "📷", "slug": "cameras", "image": "https://picsum.photos/seed/camera/400/300", "isActive": true },
+    { "id": 8, "name": "Tablets", "icon": "📟", "slug": "tablets", "image": "https://picsum.photos/seed/tablet/400/300", "isActive": true },
+    { "id": 9, "name": "Home Appliances", "icon": "🏠", "slug": "home-appliances", "image": "https://picsum.photos/seed/home/400/300", "isActive": true },
+    { "id": 10, "name": "Fashion", "icon": "👕", "slug": "fashion", "image": "https://picsum.photos/seed/fashion/400/300", "isActive": true }
+  ],
+
+  "products": [
+  { "id": 1, "name": "Apple Phone 1", "description": "Apple Phone with premium features", "price": 1200, "discount": 10, "finalPrice": 1080, "categoryId": 1, "storeId": 1, "brand": "Apple", "images": ["https://picsum.photos/seed/1/600/400"], "rating": 4.9, "stock": 20, "featured": true, "bestSeller": true, "isNew": true, "isActive": true, "tags": ["phone","apple"] },
+
+  { "id": 2, "name": "Samsung Phone 2", "description": "Samsung Phone with premium features", "price": 1100, "discount": 8, "finalPrice": 1012, "categoryId": 1, "storeId": 2, "brand": "Samsung", "images": ["https://picsum.photos/seed/2/600/400"], "rating": 4.8, "stock": 18, "featured": true, "bestSeller": true, "isNew": true, "isActive": true, "tags": ["phone","samsung"] },
+
+  { "id": 3, "name": "Xiaomi Phone 3", "description": "Xiaomi Phone with premium features", "price": 800, "discount": 5, "finalPrice": 760, "categoryId": 1, "storeId": 3, "brand": "Xiaomi", "images": ["https://picsum.photos/seed/3/600/400"], "rating": 4.6, "stock": 25, "featured": false, "bestSeller": false, "isNew": true, "isActive": true, "tags": ["phone","xiaomi"] },
+
+  { "id": 4, "name": "OnePlus Phone 4", "description": "OnePlus Phone with premium features", "price": 900, "discount": 7, "finalPrice": 837, "categoryId": 1, "storeId": 1, "brand": "OnePlus", "images": ["https://picsum.photos/seed/4/600/400"], "rating": 4.7, "stock": 22, "featured": true, "bestSeller": false, "isNew": false, "isActive": true, "tags": ["phone","oneplus"] },
+
+  { "id": 5, "name": "Apple Laptop 5", "description": "Apple Laptop with premium features", "price": 2000, "discount": 5, "finalPrice": 1900, "categoryId": 2, "storeId": 1, "brand": "Apple", "images": ["https://picsum.photos/seed/5/600/400"], "rating": 4.9, "stock": 10, "featured": true, "bestSeller": true, "isNew": true, "isActive": true, "tags": ["laptop","apple"] },
+
+  { "id": 6, "name": "Dell Laptop 6", "description": "Dell Laptop with premium features", "price": 1500, "discount": 10, "finalPrice": 1350, "categoryId": 2, "storeId": 2, "brand": "Dell", "images": ["https://picsum.photos/seed/6/600/400"], "rating": 4.6, "stock": 12, "featured": false, "bestSeller": false, "isNew": false, "isActive": true, "tags": ["laptop","dell"] },
+
+  { "id": 7, "name": "HP Laptop 7", "description": "HP Laptop with premium features", "price": 1400, "discount": 8, "finalPrice": 1288, "categoryId": 2, "storeId": 3, "brand": "HP", "images": ["https://picsum.photos/seed/7/600/400"], "rating": 4.5, "stock": 15, "featured": false, "bestSeller": false, "isNew": true, "isActive": true, "tags": ["laptop","hp"] },
+
+  { "id": 8, "name": "Lenovo Laptop 8", "description": "Lenovo Laptop with premium features", "price": 1300, "discount": 6, "finalPrice": 1222, "categoryId": 2, "storeId": 1, "brand": "Lenovo", "images": ["https://picsum.photos/seed/8/600/400"], "rating": 4.4, "stock": 18, "featured": false, "bestSeller": false, "isNew": false, "isActive": true, "tags": ["laptop","lenovo"] },
+
+  { "id": 9, "name": "Asus Laptop 9", "description": "Asus Laptop with premium features", "price": 1600, "discount": 12, "finalPrice": 1408, "categoryId": 2, "storeId": 2, "brand": "Asus", "images": ["https://picsum.photos/seed/9/600/400"], "rating": 4.7, "stock": 11, "featured": true, "bestSeller": true, "isNew": true, "isActive": true, "tags": ["laptop","asus"] },
+
+  { "id": 10, "name": "Sony Headphones 10", "description": "Sony Headphones with premium features", "price": 300, "discount": 10, "finalPrice": 270, "categoryId": 3, "storeId": 1, "brand": "Sony", "images": ["https://picsum.photos/seed/10/600/400"], "rating": 4.8, "stock": 30, "featured": true, "bestSeller": true, "isNew": true, "isActive": true, "tags": ["audio","sony"] },
+
+  { "id": 11, "name": "JBL Headphones 11", "description": "JBL Headphones with premium features", "price": 200, "discount": 5, "finalPrice": 190, "categoryId": 3, "storeId": 2, "brand": "JBL", "images": ["https://picsum.photos/seed/11/600/400"], "rating": 4.5, "stock": 28, "featured": false, "bestSeller": false, "isNew": true, "isActive": true, "tags": ["audio","jbl"] },
+
+  { "id": 12, "name": "Logitech Mouse 12", "description": "Logitech Mouse with premium features", "price": 80, "discount": 10, "finalPrice": 72, "categoryId": 3, "storeId": 3, "brand": "Logitech", "images": ["https://picsum.photos/seed/12/600/400"], "rating": 4.6, "stock": 50, "featured": false, "bestSeller": true, "isNew": false, "isActive": true, "tags": ["accessories","logitech"] }
+],
+
+  "cart": [
+    { "id": 1, "userId": 2, "productId": 3, "quantity": 1 },
+    { "id": 2, "userId": 2, "productId": 5, "quantity": 2 }
+  ],
+
+  "wishlist": [
+    { "id": 1, "userId": 2, "productId": 2 },
+    { "id": 2, "userId": 2, "productId": 3 }
+  ],
+
+  "productReviews": [
+    {
+      "id": 1,
+      "productId": 1,
+      "userName": "Ahmed Ali",
+      "rating": 5,
+      "comment": "Amazing phone! Super fast and smooth 🔥",
+      "date": "2025-04-01",
+      "verified": true
+    },
+    {
+      "id": 2,
+      "productId": 2,
+      "userName": "Sara Mohammed",
+      "rating": 4,
+      "comment": "Great phone but battery could be better",
+      "date": "2025-03-20",
+      "verified": true
+    }
+  ],
+  "websiteReviews": [
+  {
+    "id": 1,
+    "userName": "Ahmed Ali",
+    "rating": 5,
+    "comment": "Amazing shopping experience! The website is fast, smooth, and very easy to use 🔥",
+    "date": "2025-04-01",
+    "verified": true
+  },
+  {
+    "id": 2,
+    "userName": "Sara Mohammed",
+    "rating": 4,
+    "comment": "Great design and very easy checkout process. I love the user experience.",
+    "date": "2025-03-20",
+    "verified": true
+  },
+  {
+    "id": 3,
+    "userName": "Omar Hassan",
+    "rating": 5,
+    "comment": "Fast delivery and excellent service. Highly recommended store!",
+    "date": "2025-02-15",
+    "verified": true
+  }
+]
+}

@@ -1,0 +1,28 @@
+<section class="relative">
+  <swiper-container
+    slides-per-view="1"
+    loop="true"
+    autoplay-delay="5000"
+    autoplay-disable-on-interaction="false"
+    pagination="true"
+    pagination-clickable="true"
+    navigation="true"
+  >
+    @for (slide of slides; track slide.title) {
+      <swiper-slide>
+        <div class="relative h-[360px] md:h-[440px]">
+          <img [src]="slide.image" alt="" class="absolute inset-0 h-full w-full object-cover" />
+          <div class="absolute inset-0 bg-gradient-to-r from-primary-700/90 via-primary-600/70 to-transparent"></div>
+          <div class="container-x relative flex h-full flex-col justify-center text-white md:px-20">
+            <h2 class="max-w-xl text-3xl font-bold leading-tight md:text-5xl">{{ slide.title }}</h2>
+            <p class="mt-4 max-w-lg text-lg text-white/90">{{ slide.desc }}</p>
+            <div class="mt-8 flex flex-wrap gap-3">
+              <a routerLink="/products" class="rounded-xl bg-white px-7 py-3 font-semibold text-primary-700 hover:bg-gray-100">Shop Now</a>
+              <a routerLink="/categories" class="rounded-xl border-2 border-white px-7 py-3 font-semibold text-white hover:bg-white/10">View Categories</a>
+            </div>
+          </div>
+        </div>
+      </swiper-slide>
+    }
+  </swiper-container>
+</section>

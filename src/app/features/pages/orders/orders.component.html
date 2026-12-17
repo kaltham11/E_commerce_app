@@ -1,0 +1,102 @@
+<section class="bg-gray-50 py-10">
+  <div class="container-x">
+    <nav class="mb-4 text-sm text-gray-500">
+      <a routerLink="/home" class="hover:text-primary-600">Home</a> / <span class="text-gray-900">My Orders</span>
+    </nav>
+    <div class="mb-8 flex items-center justify-between">
+      <h1 class="flex items-center gap-3 text-3xl font-bold text-gray-900">
+        <span class="flex h-12 w-12 items-center justify-center rounded-xl bg-primary-600 text-white"><i class="fa-solid fa-box"></i></span>
+        My Orders
+      </h1>
+      @if (orders().length) {
+        <p class="text-gray-500"><b class="text-primary-600">{{ orders().length }}</b> orders</p>
+      }
+    </div>
+
+    @if (isLoading()) {
+      <div class="space-y-4">
+        @for (i of [1, 2, 3]; track i) { <div class="card h-28 animate-pulse"></div> }
+      </div>
+    } @else if (!orders().length) {
+      <div class="card flex flex-col items-center px-6 py-20 text-center">
+        <span class="flex h-24 w-24 items-center justify-center rounded-full bg-gray-100 text-4xl text-gray-400"><i class="fa-solid fa-box-open"></i></span>
+        <h2 class="mt-6 text-2xl font-bold text-gray-900">No orders yet</h2>
+        <p class="mt-2 max-w-sm text-gray-500">When you place an order it will show up here.</p>
+        <a routerLink="/products" class="btn-primary mt-6">Start shopping</a>
+      </div>
+    } @else {
+      <div class="space-y-4">
+        @for (order of orders(); track order._id) {
+          <article class="card overflow-hidden">
+            <button type="button" (click)="toggle(order._id)" class="flex w-full flex-wrap items-center gap-x-8 gap-y-3 p-5 text-start hover:bg-gray-50">
+              <div>
+                <p class="text-xs text-gray-500">Order</p>
+                <p class="font-bold text-gray-900">#{{ order.id }}</p>
+              </div>
+              <div>
+                <p class="text-xs text-gray-500">Date</p>
+                <p class="font-medium">{{ order.createdAt | date: 'mediumDate' }}</p>
+              </div>
+              <div>
+                <p class="text-xs text-gray-500">Items</p>
+                <p class="font-medium">{{ itemsCount(order) }}</p>
+              </div>
+              <div>
+                <p class="text-xs text-gray-500">Total</p>
+                <p class="font-bold text-primary-600">{{ order.totalOrderPrice }} EGP</p>
+              </div>
+              <div class="flex flex-wrap gap-2 sm:ms-auto">
+                <span class="rounded-full px-3 py-1 text-xs font-semibold" [class]="order.paymentMethodType === 'card' ? 'bg-blue-50 text-blue-700' : 'bg-amber-50 text-amber-700'">
+                  <i class="fa-solid me-1" [class.fa-credit-card]="order.paymentMethodType === 'card'" [class.fa-money-bill-wave]="order.paymentMethodType !== 'card'"></i>
+                  {{ order.paymentMethodType === 'card' ? 'Card' : 'Cash' }}
+                </span>
+                <span class="rounded-full px-3 py-1 text-xs font-semibold" [class]="order.isPaid ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-600'">
+                  {{ order.isPaid ? 'Paid' : 'Not paid' }}
+                </span>
+                <span class="rounded-full px-3 py-1 text-xs font-semibold" [class]="order.isDelivered ? 'bg-green-50 text-green-700' : 'bg-gray-100 text-gray-600'">
+                  <i class="fa-solid me-1" [class.fa-circle-check]="order.isDelivered" [class.fa-truck-fast]="!order.isDelivered"></i>
+                  {{ order.isDelivered ? 'Delivered' : 'On the way' }}
+                </span>
+              </div>
+              <i class="fa-solid fa-chevron-down text-gray-400 transition" [class.rotate-180]="openId() === order._id"></i>
+            </button>
+
+            @if (openId() === order._id) {
+              <div class="grid gap-6 border-t border-gray-100 p-5 md:grid-cols-3">
+                <ul class="divide-y divide-gray-100 md:col-span-2">
+                  @for (item of order.cartItems; track item._id) {
+                    <li class="flex items-center gap-4 py-3">
+                      <img [src]="item.product.imageCover" [alt]="item.product.title" class="h-16 w-16 rounded-lg bg-gray-50 object-contain" />
+                      <div class="flex-1">
+                        <a [routerLink]="['/products', item.product._id]" class="line-clamp-1 font-medium text-gray-900 hover:text-primary-600">{{ item.product.title }}</a>
+                        <p class="text-sm text-gray-500">{{ item.count }} × {{ item.price }} EGP</p>
+                      </div>
+                      <p class="font-semibold">{{ item.count * item.price }} EGP</p>
+                    </li>
+                  }
+                </ul>
+                <div class="space-y-4 text-sm">
+                  @if (order.shippingAddress) {
+                    <div class="rounded-xl bg-gray-50 p-4">
+                      <p class="mb-1 font-semibold text-gray-900"><i class="fa-solid fa-location-dot me-1.5 text-primary-600"></i>Shipping to</p>
+                      <p class="text-gray-600">{{ order.shippingAddress.details }}, {{ order.shippingAddress.city }}</p>
+                      <p class="text-gray-500">{{ order.shippingAddress.phone }}</p>
+                    </div>
+                  }
+                  <dl class="space-y-2 rounded-xl bg-gray-50 p-4">
+                    <div class="flex justify-between"><dt class="text-gray-500">Shipping</dt><dd>{{ order.shippingPrice }} EGP</dd></div>
+                    <div class="flex justify-between"><dt class="text-gray-500">Tax</dt><dd>{{ order.taxPrice }} EGP</dd></div>
+                    <div class="flex justify-between border-t border-gray-200 pt-2 font-bold"><dt>Total</dt><dd class="text-primary-600">{{ order.totalOrderPrice }} EGP</dd></div>
+                    @if (order.paidAt) {
+                      <p class="pt-1 text-xs text-gray-400">Paid on {{ order.paidAt | date: 'medium' }}</p>
+                    }
+                  </dl>
+                </div>
+              </div>
+            }
+          </article>
+        }
+      </div>
+    }
+  </div>
+</section>

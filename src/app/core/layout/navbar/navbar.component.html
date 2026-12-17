@@ -1,0 +1,134 @@
+<header class="sticky top-0 z-50 bg-white shadow-sm">
+  <!-- ===== Top bar ===== -->
+  <div class="hidden border-b border-gray-100 text-sm text-gray-600 md:block">
+    <div class="container-x flex items-center justify-between py-2">
+      <div class="flex items-center gap-6">
+        <span><i class="fa-solid fa-truck me-1.5 text-primary-600"></i>Free Shipping on Orders 500 EGP</span>
+        <span><i class="fa-solid fa-gift me-1.5 text-primary-600"></i>New Arrivals Daily</span>
+      </div>
+      <div class="flex items-center gap-5">
+        <a href="tel:+18001234567" class="hover:text-primary-600"><i class="fa-solid fa-phone me-1.5"></i>+1 (800) 123-4567</a>
+        <a href="mailto:support@freshcart.com" class="hover:text-primary-600"><i class="fa-regular fa-envelope me-1.5"></i>support&#64;freshcart.com</a>
+        <span class="h-4 w-px bg-gray-200"></span>
+        @if (isLoggedIn()) {
+          <a routerLink="/profile" class="hover:text-primary-600"><i class="fa-regular fa-user me-1.5"></i>{{ user()?.name }}</a>
+          <button type="button" (click)="logOut()" class="hover:text-red-600">
+            <i class="fa-solid fa-arrow-right-from-bracket me-1.5"></i>Sign Out
+          </button>
+        } @else {
+          <a routerLink="/login" class="hover:text-primary-600"><i class="fa-regular fa-user me-1.5"></i>Sign In</a>
+          <a routerLink="/register" class="hover:text-primary-600"><i class="fa-solid fa-user-plus me-1.5"></i>Sign Up</a>
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Main bar ===== -->
+  <div class="container-x flex items-center gap-4 py-3">
+    <a routerLink="/home" class="flex shrink-0 items-center gap-2 text-2xl font-bold text-gray-900" (click)="closeMenus()">
+      <i class="fa-solid fa-cart-shopping text-primary-600"></i> FreshCart
+    </a>
+
+    <!-- search -->
+    <form (submit)="$event.preventDefault(); search()" class="relative hidden flex-1 lg:block lg:max-w-md">
+      <input
+        [formControl]="keyword"
+        type="search"
+        placeholder="Search for products, brands and more..."
+        class="w-full rounded-full border border-gray-200 bg-gray-50 py-2.5 pe-12 ps-5 text-sm focus:border-primary-600 focus:ring-primary-600"
+      />
+      <button type="submit" class="absolute end-1 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-primary-600 text-white hover:bg-primary-700" aria-label="Search">
+        <i class="fa-solid fa-magnifying-glass text-sm"></i>
+      </button>
+    </form>
+
+    <!-- links -->
+    <nav class="ms-auto hidden items-center gap-6 font-medium text-gray-700 lg:flex">
+      <a routerLink="/home" routerLinkActive="text-primary-600" class="hover:text-primary-600">Home</a>
+      <a routerLink="/products" routerLinkActive="text-primary-600" class="hover:text-primary-600">Shop</a>
+      <div class="relative">
+        <button type="button" (click)="categoriesOpen.set(!categoriesOpen())" class="flex items-center gap-1 hover:text-primary-600">
+          Categories <i class="fa-solid fa-chevron-down text-xs"></i>
+        </button>
+        @if (categoriesOpen()) {
+          <div class="absolute start-0 top-full mt-3 w-56 rounded-xl border border-gray-100 bg-white py-2 shadow-lg">
+            <a routerLink="/categories" (click)="closeMenus()" class="block px-4 py-2 font-semibold text-primary-600 hover:bg-gray-50">All Categories</a>
+            @for (cat of categories(); track cat._id) {
+              <a [routerLink]="['/categories', cat._id]" (click)="closeMenus()" class="block px-4 py-2 text-sm hover:bg-gray-50 hover:text-primary-600">{{ cat.name }}</a>
+            }
+          </div>
+        }
+      </div>
+      <a routerLink="/brands" routerLinkActive="text-primary-600" class="hover:text-primary-600">Brands</a>
+    </nav>
+
+    <!-- icons -->
+    <div class="ms-auto flex items-center gap-2 lg:ms-4">
+      <a routerLink="/wishlist" class="relative flex h-10 w-10 items-center justify-center rounded-full text-gray-700 hover:bg-gray-100" aria-label="Wishlist">
+        <i class="fa-regular fa-heart text-lg"></i>
+        @if (wishlistCount()) {
+          <span class="absolute -end-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">{{ wishlistCount() }}</span>
+        }
+      </a>
+      <a routerLink="/cart" class="relative flex h-10 w-10 items-center justify-center rounded-full text-gray-700 hover:bg-gray-100" aria-label="Cart">
+        <i class="fa-solid fa-cart-shopping text-lg"></i>
+        @if (cartCount()) {
+          <span class="absolute -end-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary-600 px-1 text-[10px] font-bold text-white">{{ cartCount() }}</span>
+        }
+      </a>
+
+      @if (isLoggedIn()) {
+        <div class="relative hidden lg:block">
+          <button type="button" (click)="accountOpen.set(!accountOpen())" class="flex h-10 w-10 items-center justify-center rounded-full bg-primary-50 font-bold uppercase text-primary-700">
+            {{ user()?.name?.charAt(0) }}
+          </button>
+          @if (accountOpen()) {
+            <div class="absolute end-0 top-full mt-3 w-56 rounded-xl border border-gray-100 bg-white py-2 shadow-lg">
+              <p class="truncate border-b border-gray-100 px-4 pb-2 text-sm font-semibold">{{ user()?.email }}</p>
+              <a routerLink="/profile" (click)="closeMenus()" class="block px-4 py-2 text-sm hover:bg-gray-50"><i class="fa-regular fa-user me-2 w-4"></i>My Account</a>
+              <a routerLink="/allorders" (click)="closeMenus()" class="block px-4 py-2 text-sm hover:bg-gray-50"><i class="fa-solid fa-box me-2 w-4"></i>My Orders</a>
+              <a routerLink="/wishlist" (click)="closeMenus()" class="block px-4 py-2 text-sm hover:bg-gray-50"><i class="fa-regular fa-heart me-2 w-4"></i>Wishlist</a>
+              <a routerLink="/change-password" (click)="closeMenus()" class="block px-4 py-2 text-sm hover:bg-gray-50"><i class="fa-solid fa-key me-2 w-4"></i>Change Password</a>
+              <button type="button" (click)="logOut()" class="block w-full px-4 py-2 text-start text-sm text-red-600 hover:bg-red-50"><i class="fa-solid fa-arrow-right-from-bracket me-2 w-4"></i>Sign Out</button>
+            </div>
+          }
+        </div>
+      } @else {
+        <a routerLink="/login" class="hidden items-center gap-2 rounded-full bg-primary-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary-700 lg:inline-flex">
+          <i class="fa-regular fa-user"></i> Sign In
+        </a>
+      }
+
+      <button type="button" (click)="mobileOpen.set(!mobileOpen())" class="flex h-10 w-10 items-center justify-center rounded-full text-gray-700 hover:bg-gray-100 lg:hidden" aria-label="Menu">
+        <i class="fa-solid" [class.fa-bars]="!mobileOpen()" [class.fa-xmark]="mobileOpen()"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- ===== Mobile menu ===== -->
+  @if (mobileOpen()) {
+    <div class="border-t border-gray-100 bg-white lg:hidden">
+      <div class="container-x flex flex-col gap-1 py-4">
+        <form (submit)="$event.preventDefault(); search()" class="relative mb-3">
+          <input [formControl]="keyword" type="search" placeholder="Search for products, brands and more..." class="w-full rounded-full border border-gray-200 bg-gray-50 py-2.5 pe-12 ps-5 text-sm" />
+          <button type="submit" class="absolute end-1 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-primary-600 text-white" aria-label="Search"><i class="fa-solid fa-magnifying-glass text-sm"></i></button>
+        </form>
+        <a routerLink="/home" (click)="closeMenus()" class="rounded-lg px-3 py-2 hover:bg-gray-50">Home</a>
+        <a routerLink="/products" (click)="closeMenus()" class="rounded-lg px-3 py-2 hover:bg-gray-50">Shop</a>
+        <a routerLink="/categories" (click)="closeMenus()" class="rounded-lg px-3 py-2 hover:bg-gray-50">Categories</a>
+        <a routerLink="/brands" (click)="closeMenus()" class="rounded-lg px-3 py-2 hover:bg-gray-50">Brands</a>
+        @if (isLoggedIn()) {
+          <a routerLink="/allorders" (click)="closeMenus()" class="rounded-lg px-3 py-2 hover:bg-gray-50">My Orders</a>
+          <a routerLink="/profile" (click)="closeMenus()" class="rounded-lg px-3 py-2 hover:bg-gray-50">My Account</a>
+          <a routerLink="/change-password" (click)="closeMenus()" class="rounded-lg px-3 py-2 hover:bg-gray-50">Change Password</a>
+          <button type="button" (click)="logOut()" class="rounded-lg px-3 py-2 text-start text-red-600 hover:bg-red-50">Sign Out</button>
+        } @else {
+          <div class="mt-2 grid grid-cols-2 gap-3">
+            <a routerLink="/login" (click)="closeMenus()" class="btn-primary py-2.5">Sign In</a>
+            <a routerLink="/register" (click)="closeMenus()" class="btn-outline py-2.5">Sign Up</a>
+          </div>
+        }
+      </div>
+    </div>
+  }
+</header>

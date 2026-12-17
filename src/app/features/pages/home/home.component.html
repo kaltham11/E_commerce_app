@@ -1,0 +1,65 @@
+<!-- ================= HERO ================= -->
+<app-main-slider />
+
+<!-- ================= FEATURES ================= -->
+<app-why-choose-us />
+
+<!-- ================= CATEGORIES ================= -->
+<app-categories-card />
+
+<!-- ================= DEALS ================= -->
+<section class="py-8">
+  <div class="container-x grid gap-6 md:grid-cols-2">
+    <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-500 to-teal-600 p-8 text-white">
+      <span class="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 text-xs font-semibold">🔥 Deal of the Day</span>
+      <h3 class="mt-4 text-3xl font-bold">Fresh Organic Fruits</h3>
+      <p class="mt-2 text-white/85">Get up to 40% off on selected organic fruits</p>
+      <p class="mt-5 text-4xl font-extrabold">40% OFF <span class="ms-2 text-sm font-medium text-white/80">Use code: ORGANIC40</span></p>
+      <a routerLink="/products" class="mt-6 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-2.5 font-semibold text-emerald-700 hover:bg-gray-100">
+        Shop Now <i class="fa-solid fa-arrow-right"></i>
+      </a>
+      <i class="fa-solid fa-apple-whole pointer-events-none absolute -bottom-6 -end-4 text-[150px] text-white/10"></i>
+    </div>
+    <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-orange-400 to-rose-500 p-8 text-white">
+      <span class="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 text-xs font-semibold">✨ New Arrivals</span>
+      <h3 class="mt-4 text-3xl font-bold">Exotic Vegetables</h3>
+      <p class="mt-2 text-white/85">Discover our latest collection of premium vegetables</p>
+      <p class="mt-5 text-4xl font-extrabold">25% OFF <span class="ms-2 text-sm font-medium text-white/80">Use code: FRESH25</span></p>
+      <a routerLink="/categories" class="mt-6 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-2.5 font-semibold text-rose-600 hover:bg-gray-100">
+        Explore Now <i class="fa-solid fa-arrow-right"></i>
+      </a>
+      <i class="fa-solid fa-carrot pointer-events-none absolute -bottom-6 -end-4 text-[150px] text-white/10"></i>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FEATURED PRODUCTS ================= -->
+<app-features-products />
+
+<!-- ================= TESTIMONIALS ================= -->
+<app-review-website />
+
+<!-- ================= NEWSLETTER ================= -->
+<section class="py-14">
+  <div class="container-x">
+    <div class="grid items-center gap-8 rounded-3xl bg-gradient-to-br from-primary-50 to-emerald-100 p-8 md:p-12 lg:grid-cols-3">
+      <div class="lg:col-span-2">
+        <span class="rounded-full bg-white px-3 py-1 text-xs font-bold tracking-wider text-primary-700">NEWSLETTER</span>
+        <h2 class="mt-4 text-3xl font-bold text-gray-900">Get the Freshest Updates Delivered Free</h2>
+        <p class="mt-2 text-gray-600">Weekly recipes, seasonal offers and exclusive member perks.</p>
+        <form class="mt-6 flex max-w-lg flex-col gap-3 sm:flex-row" (submit)="$event.preventDefault()">
+          <input type="email" class="form-input flex-1" placeholder="you@example.com" aria-label="Email" />
+          <button type="submit" class="btn-primary">Subscribe <i class="fa-solid fa-arrow-right"></i></button>
+        </form>
+      </div>
+      <div class="rounded-2xl bg-gray-900 p-6 text-white">
+        <p class="text-sm text-gray-400">Mobile app</p>
+        <h3 class="mt-1 text-xl font-bold">Shop faster with the FreshCart app</h3>
+        <div class="mt-4 space-y-3">
+          <span class="flex items-center gap-3 rounded-xl bg-white/10 px-4 py-2.5"><i class="fa-brands fa-apple text-2xl"></i> App Store</span>
+          <span class="flex items-center gap-3 rounded-xl bg-white/10 px-4 py-2.5"><i class="fa-brands fa-google-play text-xl"></i> Google Play</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,196 @@
+@if (isLoading()) {
+  <section class="container-x grid animate-pulse gap-10 py-10 md:grid-cols-2">
+    <div class="h-[460px] rounded-3xl bg-gray-100"></div>
+    <div class="space-y-4">
+      <div class="h-4 w-1/4 rounded bg-gray-100"></div>
+      <div class="h-8 w-3/4 rounded bg-gray-100"></div>
+      <div class="h-6 w-1/3 rounded bg-gray-100"></div>
+      <div class="h-24 rounded bg-gray-100"></div>
+    </div>
+  </section>
+} @else if (notFound()) {
+  <section class="container-x py-24 text-center">
+    <i class="fa-solid fa-box-open text-6xl text-gray-300"></i>
+    <h1 class="mt-4 text-2xl font-bold">Product not found</h1>
+    <a routerLink="/products" class="btn-primary mt-6">Shop</a>
+  </section>
+} @else if (product()) {
+  @let p = product()!;
+  <section class="container-x py-8">
+    <nav class="mb-6 text-sm text-gray-500">
+      <a routerLink="/home" class="hover:text-primary-600">Home</a> /
+      <a [routerLink]="['/categories', p.category._id]" class="hover:text-primary-600">{{ p.category.name }}</a> /
+      <span class="text-gray-900">{{ p.title }}</span>
+    </nav>
+
+    <div class="grid gap-10 lg:grid-cols-2">
+      <!-- ===== Gallery ===== -->
+      <div>
+        <div class="card flex h-[460px] items-center justify-center overflow-hidden p-6">
+          <img [src]="activeImage()" [alt]="p.title" class="max-h-full max-w-full object-contain" />
+        </div>
+        <div class="mt-4 grid grid-cols-5 gap-3">
+          @for (img of [p.imageCover].concat(p.images); track $index) {
+            <button type="button" (click)="activeImage.set(img)" class="card h-20 overflow-hidden p-1.5 transition" [class.ring-2]="activeImage() === img" [class.ring-primary-600]="activeImage() === img" aria-label="Show image">
+              <img [src]="img" alt="" class="h-full w-full object-contain" />
+            </button>
+          }
+        </div>
+      </div>
+
+      <!-- ===== Info ===== -->
+      <div>
+        <div class="flex flex-wrap gap-2 text-xs font-semibold">
+          <a [routerLink]="['/categories', p.category._id]" class="rounded-full bg-primary-50 px-3 py-1 text-primary-700">{{ p.category.name }}</a>
+          @if (p.brand) {
+            <a [routerLink]="['/brands', p.brand._id]" class="rounded-full bg-gray-100 px-3 py-1 text-gray-700">{{ p.brand.name }}</a>
+          }
+          @for (s of p.subcategory; track s._id) {
+            <span class="rounded-full bg-gray-100 px-3 py-1 text-gray-500">{{ s.name }}</span>
+          }
+        </div>
+
+        <h1 class="mt-4 text-3xl font-bold text-gray-900">{{ p.title }}</h1>
+
+        <div class="mt-3 flex items-center gap-2 text-sm text-gray-500">
+          <app-stars [rating]="p.ratingsAverage" />
+          <span>{{ p.ratingsAverage }} ({{ p.ratingsQuantity }} Reviews)</span>
+          <span class="text-gray-300">|</span>
+          <span>{{ p.sold }} sold</span>
+        </div>
+
+        <div class="mt-5 flex items-end gap-3">
+          @if (p.priceAfterDiscount) {
+            <span class="text-3xl font-bold text-primary-600">{{ p.priceAfterDiscount }} EGP</span>
+            <span class="text-lg text-gray-400 line-through">{{ p.price }} EGP</span>
+            <span class="rounded-md bg-red-500 px-2 py-0.5 text-sm font-bold text-white">-{{ ((1 - p.priceAfterDiscount / p.price) * 100).toFixed(0) }}%</span>
+          } @else {
+            <span class="text-3xl font-bold text-gray-900">{{ p.price }} EGP</span>
+          }
+        </div>
+
+        <p class="mt-3 text-sm">
+          @if (p.quantity > 0) {
+            <span class="text-green-600"><i class="fa-solid fa-circle-check me-1"></i>In stock ({{ p.quantity }})</span>
+          } @else {
+            <span class="text-red-600"><i class="fa-solid fa-circle-xmark me-1"></i>Out of stock</span>
+          }
+        </p>
+
+        <p class="mt-5 whitespace-pre-line leading-relaxed text-gray-600">{{ p.description }}</p>
+
+        <div class="mt-6 flex flex-wrap items-center gap-4">
+          <div class="flex items-center rounded-xl border border-gray-200">
+            <button type="button" (click)="changeQty(-1)" class="h-12 w-12 text-gray-600 hover:text-primary-600" aria-label="Decrease"><i class="fa-solid fa-minus"></i></button>
+            <span class="w-10 text-center font-semibold">{{ quantity() }}</span>
+            <button type="button" (click)="changeQty(1)" class="h-12 w-12 text-gray-600 hover:text-primary-600" aria-label="Increase"><i class="fa-solid fa-plus"></i></button>
+          </div>
+          <p class="text-sm text-gray-500">Total: <b class="text-gray-900">{{ (p.priceAfterDiscount || p.price) * quantity() }} EGP</b></p>
+        </div>
+
+        <div class="mt-6 flex gap-3">
+          <button type="button" (click)="addToCart()" [disabled]="adding() || p.quantity === 0" class="btn-primary flex-1">
+            @if (adding()) { <i class="fa-solid fa-spinner fa-spin"></i> } @else { <i class="fa-solid fa-cart-plus"></i> }
+            Add to cart
+          </button>
+          <button type="button" (click)="toggleWishlist()" class="btn-outline px-4" [class.text-red-500]="inWishlist()" [attr.aria-label]="inWishlist() ? 'Remove from wishlist' : 'Add to wishlist'">
+            <i class="fa-heart text-lg" [class.fa-solid]="inWishlist()" [class.fa-regular]="!inWishlist()"></i>
+          </button>
+        </div>
+
+        <div class="mt-8 grid grid-cols-3 gap-3 border-t border-gray-100 pt-6 text-center text-xs text-gray-600">
+          <div><i class="fa-solid fa-truck mb-1 block text-lg text-primary-600"></i>Free Shipping</div>
+          <div><i class="fa-solid fa-rotate-left mb-1 block text-lg text-primary-600"></i>Easy Returns</div>
+          <div><i class="fa-solid fa-shield-halved mb-1 block text-lg text-primary-600"></i>Secure Payment</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== Tabs ===== -->
+    <div class="mt-12">
+      <div class="flex gap-6 border-b border-gray-200">
+        <button type="button" (click)="tab.set('details')" class="-mb-px border-b-2 pb-3 font-semibold" [class.border-primary-600]="tab() === 'details'" [class.text-primary-600]="tab() === 'details'" [class.border-transparent]="tab() !== 'details'">Product details</button>
+        <button type="button" (click)="tab.set('reviews')" class="-mb-px border-b-2 pb-3 font-semibold" [class.border-primary-600]="tab() === 'reviews'" [class.text-primary-600]="tab() === 'reviews'" [class.border-transparent]="tab() !== 'reviews'">Reviews ({{ reviews().length }})</button>
+      </div>
+
+      @if (tab() === 'details') {
+        <div class="grid gap-6 py-6 md:grid-cols-2">
+          <dl class="card divide-y divide-gray-100 text-sm">
+            <div class="flex justify-between p-4"><dt class="text-gray-500">Categories</dt><dd class="font-medium">{{ p.category.name }}</dd></div>
+            <div class="flex justify-between p-4"><dt class="text-gray-500">Brands</dt><dd class="font-medium">{{ p.brand?.name }}</dd></div>
+            <div class="flex justify-between p-4"><dt class="text-gray-500">In stock</dt><dd class="font-medium">{{ p.quantity }}</dd></div>
+            <div class="flex justify-between p-4"><dt class="text-gray-500">sold</dt><dd class="font-medium">{{ p.sold }}</dd></div>
+          </dl>
+          <p class="whitespace-pre-line text-gray-600">{{ p.description }}</p>
+        </div>
+      } @else {
+        <div class="grid gap-8 py-6 lg:grid-cols-3">
+          <!-- write / edit review -->
+          <div class="card h-fit p-6">
+            @if (!isLoggedIn()) {
+              <p class="text-gray-600">Sign in to write a review for this product.</p>
+              <a routerLink="/login" class="btn-primary mt-4 w-full">Sign In</a>
+            } @else if (myReview() && !editingId()) {
+              <p class="text-gray-600">You already reviewed this product. You can edit or delete your review from the list.</p>
+            } @else {
+              <h3 class="font-semibold text-gray-900">{{ (editingId() ? 'Edit your review' : 'Write a review') }}</h3>
+              <div class="mt-3 flex gap-1 text-2xl">
+                @for (s of [1, 2, 3, 4, 5]; track s) {
+                  <button type="button" (click)="myRating.set(s)" class="text-amber-400" [attr.aria-label]="s + ' stars'">
+                    <i class="fa-star" [class.fa-solid]="s <= myRating()" [class.fa-regular]="s > myRating()"></i>
+                  </button>
+                }
+              </div>
+              <textarea #reviewBox [value]="myText()" (input)="myText.set(reviewBox.value)" rows="4" class="form-input mt-3" placeholder="..." aria-label="Review"></textarea>
+              <div class="mt-3 flex gap-2">
+                <button type="button" (click)="saveReview()" [disabled]="savingReview()" class="btn-primary flex-1">
+                  @if (savingReview()) { <i class="fa-solid fa-spinner fa-spin"></i> } Submit review
+                </button>
+                @if (editingId()) {
+                  <button type="button" (click)="cancelEdit()" class="btn-outline">Cancel</button>
+                }
+              </div>
+            }
+          </div>
+
+          <!-- list -->
+          <div class="space-y-4 lg:col-span-2">
+            @for (r of reviews(); track r._id) {
+              <div class="card p-5">
+                <div class="flex items-center gap-3">
+                  <span class="flex h-10 w-10 items-center justify-center rounded-full bg-primary-100 font-bold uppercase text-primary-700">{{ r.user.name.charAt(0) }}</span>
+                  <div class="flex-1">
+                    <p class="font-semibold text-gray-900">{{ r.user.name }}</p>
+                    <p class="text-xs text-gray-400">{{ r.createdAt | date: 'mediumDate' }}</p>
+                  </div>
+                  <app-stars [rating]="r.rating" />
+                </div>
+                <p class="mt-3 text-gray-600">{{ r.review }}</p>
+                @if (r.user._id === userId()) {
+                  <div class="mt-3 flex gap-4 text-sm">
+                    <button type="button" (click)="startEdit(r)" class="text-primary-600 hover:underline"><i class="fa-regular fa-pen-to-square me-1"></i>Edit</button>
+                    <button type="button" (click)="deleteReview(r)" class="text-red-600 hover:underline"><i class="fa-regular fa-trash-can me-1"></i>Delete</button>
+                  </div>
+                }
+              </div>
+            } @empty {
+              <p class="py-10 text-center text-gray-500">No reviews yet. Be the first to review this product!</p>
+            }
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- ===== Related ===== -->
+    @if (related().length) {
+      <div class="mt-12">
+        <h2 class="mb-6 border-s-4 border-primary-600 ps-3 text-2xl font-bold">You may also like</h2>
+        <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
+          @for (rp of related(); track rp._id) {
+            <app-product-card [product]="rp" />
+          }
+        </div>
+      </div>
+    }
+  </section>
+}

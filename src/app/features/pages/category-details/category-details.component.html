@@ -1,0 +1,43 @@
+@if (notFound()) {
+  <section class="container-x py-24 text-center">
+    <i class="fa-solid fa-layer-group text-6xl text-gray-300"></i>
+    <h1 class="mt-4 text-2xl font-bold">Category not found</h1>
+    <a routerLink="/categories" class="btn-primary mt-6">All Categories</a>
+  </section>
+} @else {
+  <app-page-header [title]="category()?.name ?? '...'" subtitle="Explore the products in this category" [image]="category()?.image ?? ''" [crumbs]="crumbs()" />
+
+  <section class="container-x py-8">
+    @if (subcategories().length) {
+      <div class="mb-6 flex flex-wrap gap-2">
+        <button type="button" (click)="selectSub(null)" class="rounded-full border px-4 py-1.5 text-sm font-medium" [class.border-primary-600]="!selectedSub()" [class.bg-primary-600]="!selectedSub()" [class.text-white]="!selectedSub()" [class.border-gray-200]="selectedSub()">
+          All
+        </button>
+        @for (s of subcategories(); track s._id) {
+          <button type="button" (click)="selectSub(s)" class="rounded-full border px-4 py-1.5 text-sm font-medium" [class.border-primary-600]="selectedSub()?._id === s._id" [class.bg-primary-600]="selectedSub()?._id === s._id" [class.text-white]="selectedSub()?._id === s._id" [class.border-gray-200]="selectedSub()?._id !== s._id">
+            {{ s.name }}
+          </button>
+        }
+      </div>
+    }
+
+    <p class="mb-5 text-sm text-gray-600">Showing <b>{{ total() }}</b> products</p>
+
+    <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
+      @if (isLoading()) {
+        <app-product-skeleton [count]="10" />
+      } @else {
+        @for (product of products(); track product._id) {
+          <app-product-card [product]="product" />
+        } @empty {
+          <div class="col-span-full py-16 text-center">
+            <i class="fa-solid fa-box-open text-5xl text-gray-300"></i>
+            <p class="mt-4 text-lg font-semibold text-gray-700">No products found</p>
+            <a routerLink="/products" class="btn-primary mt-5">Shop</a>
+          </div>
+        }
+      }
+    </div>
+    <app-pagination [current]="page()" [pages]="pages()" (pageChange)="goToPage($event)" />
+  </section>
+}

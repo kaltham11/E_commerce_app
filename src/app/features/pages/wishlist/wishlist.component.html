@@ -1,0 +1,57 @@
+<section class="bg-gray-50 py-10">
+  <div class="container-x">
+    <nav class="mb-4 text-sm text-gray-500">
+      <a routerLink="/home" class="hover:text-primary-600">Home</a> / <span class="text-gray-900">Wishlist</span>
+    </nav>
+    <div class="mb-8 flex items-center justify-between">
+      <h1 class="flex items-center gap-3 text-3xl font-bold text-gray-900">
+        <span class="flex h-12 w-12 items-center justify-center rounded-xl bg-red-500 text-white"><i class="fa-solid fa-heart"></i></span>
+        Wishlist
+      </h1>
+      @if (visible().length) {
+        <p class="text-gray-500"><b class="text-red-500">{{ visible().length }}</b> items</p>
+      }
+    </div>
+
+    @if (isLoading()) {
+      <div class="space-y-4">
+        @for (i of [1, 2, 3]; track i) { <div class="card h-28 animate-pulse"></div> }
+      </div>
+    } @else if (!visible().length) {
+      <div class="card flex flex-col items-center px-6 py-20 text-center">
+        <span class="flex h-24 w-24 items-center justify-center rounded-full bg-red-50 text-4xl text-red-300"><i class="fa-regular fa-heart"></i></span>
+        <h2 class="mt-6 text-2xl font-bold text-gray-900">Your wishlist is empty</h2>
+        <p class="mt-2 max-w-sm text-gray-500">Tap the heart on any product to save it here.</p>
+        <a routerLink="/products" class="btn-primary mt-6">Start shopping</a>
+      </div>
+    } @else {
+      <div class="card divide-y divide-gray-100">
+        @for (p of visible(); track p._id) {
+          <div class="flex flex-col gap-4 p-4 sm:flex-row sm:items-center">
+            <a [routerLink]="['/products', p._id]" class="shrink-0">
+              <img [src]="p.imageCover" [alt]="p.title" class="h-24 w-24 rounded-xl bg-gray-50 object-contain p-1" />
+            </a>
+            <div class="flex-1">
+              <a [routerLink]="['/products', p._id]" class="font-semibold text-gray-900 hover:text-primary-600">{{ p.title }}</a>
+              <p class="mt-1 text-sm text-gray-500">{{ p.category.name }}</p>
+              <p class="mt-1 font-bold text-primary-600">{{ p.priceAfterDiscount || p.price }} EGP</p>
+              <p class="text-xs" [class.text-green-600]="p.quantity > 0" [class.text-red-600]="!p.quantity">{{ (p.quantity > 0 ? 'In stock' : 'Out of stock') }}</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" (click)="addToCart(p)" [disabled]="isAdding(p._id) || !p.quantity" class="btn-outline px-4 py-2 text-sm">
+                @if (isAdding(p._id)) { <i class="fa-solid fa-spinner fa-spin"></i> } @else { <i class="fa-solid fa-cart-plus"></i> }
+                Add to cart
+              </button>
+              <button type="button" (click)="moveToCart(p)" [disabled]="isAdding(p._id) || !p.quantity" class="btn-primary px-4 py-2 text-sm">
+                <i class="fa-solid fa-right-left"></i> Move to cart
+              </button>
+              <button type="button" (click)="remove(p)" [disabled]="isRemoving(p._id)" class="flex h-10 w-10 items-center justify-center rounded-xl border border-gray-200 text-red-500 hover:bg-red-50" aria-label="Remove">
+                @if (isRemoving(p._id)) { <i class="fa-solid fa-spinner fa-spin"></i> } @else { <i class="fa-regular fa-trash-can"></i> }
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</section>

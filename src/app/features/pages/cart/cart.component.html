@@ -1,0 +1,101 @@
+<section class="bg-gray-50 py-10">
+  <div class="container-x">
+    <nav class="mb-4 text-sm text-gray-500">
+      <a routerLink="/home" class="hover:text-primary-600">Home</a> / <span class="text-gray-900">Cart</span>
+    </nav>
+    <div class="mb-8 flex flex-wrap items-center justify-between gap-3">
+      <h1 class="flex items-center gap-3 text-3xl font-bold text-gray-900">
+        <span class="flex h-12 w-12 items-center justify-center rounded-xl bg-primary-600 text-white"><i class="fa-solid fa-cart-shopping"></i></span>
+        Shopping Cart
+      </h1>
+      @if (items().length) {
+        <p class="text-gray-500">You have <b class="text-primary-600">{{ itemsCount() }}</b> items</p>
+      }
+    </div>
+
+    @if (isLoading()) {
+      <div class="grid gap-8 lg:grid-cols-3">
+        <div class="space-y-4 lg:col-span-2">
+          @for (i of [1, 2, 3]; track i) { <div class="card h-32 animate-pulse"></div> }
+        </div>
+        <div class="card h-80 animate-pulse"></div>
+      </div>
+    } @else if (!items().length) {
+      <div class="card flex flex-col items-center px-6 py-20 text-center">
+        <span class="flex h-24 w-24 items-center justify-center rounded-full bg-gray-100 text-4xl text-gray-400"><i class="fa-solid fa-cart-shopping"></i></span>
+        <h2 class="mt-6 text-2xl font-bold text-gray-900">Your cart is empty</h2>
+        <p class="mt-2 max-w-sm text-gray-500">Looks like you have not added anything yet. Start exploring our products!</p>
+        <a routerLink="/products" class="btn-primary mt-6">Start shopping <i class="fa-solid fa-arrow-right"></i></a>
+      </div>
+    } @else {
+      <div class="grid gap-8 lg:grid-cols-3">
+        <!-- ===== Items ===== -->
+        <div class="space-y-4 lg:col-span-2">
+          @for (item of items(); track item._id) {
+            <div class="card flex flex-col gap-4 p-4 sm:flex-row sm:items-center" [class.opacity-60]="isBusy(item)">
+              <a [routerLink]="['/products', item.product._id]" class="shrink-0">
+                <img [src]="item.product.imageCover" [alt]="item.product.title" class="h-28 w-28 rounded-xl bg-gray-50 object-contain p-1" />
+              </a>
+              <div class="flex-1">
+                <a [routerLink]="['/products', item.product._id]" class="font-semibold text-gray-900 hover:text-primary-600">{{ item.product.title }}</a>
+                <p class="mt-1 text-sm text-gray-500">{{ item.product.category.name }} · {{ item.product.brand?.name }}</p>
+                <p class="mt-2 font-bold text-primary-600">{{ item.price }} EGP <span class="text-xs font-normal text-gray-400">/ piece</span></p>
+              </div>
+              <div class="flex items-center justify-between gap-6 sm:flex-col sm:items-end">
+                <div class="flex items-center rounded-xl border border-gray-200 bg-white">
+                  <button type="button" (click)="updateCount(item, item.count - 1)" [disabled]="isBusy(item)" class="h-10 w-10 hover:text-primary-600" aria-label="Decrease"><i class="fa-solid fa-minus text-sm"></i></button>
+                  <span class="w-10 text-center font-semibold">
+                    @if (isBusy(item)) { <i class="fa-solid fa-spinner fa-spin text-sm"></i> } @else { {{ item.count }} }
+                  </span>
+                  <button type="button" (click)="updateCount(item, item.count + 1)" [disabled]="isBusy(item)" class="h-10 w-10 hover:text-primary-600" aria-label="Increase"><i class="fa-solid fa-plus text-sm"></i></button>
+                </div>
+                <div class="flex items-center gap-4">
+                  <p class="font-bold text-gray-900">{{ item.price * item.count }} EGP</p>
+                  <button type="button" (click)="remove(item)" [disabled]="isBusy(item)" class="flex h-9 w-9 items-center justify-center rounded-lg text-red-500 hover:bg-red-50" aria-label="Remove"><i class="fa-regular fa-trash-can"></i></button>
+                </div>
+              </div>
+            </div>
+          }
+          <div class="flex flex-wrap justify-between gap-3 pt-2">
+            <a routerLink="/products" class="font-semibold text-primary-600 hover:underline"><i class="fa-solid fa-arrow-left me-1"></i>Continue shopping</a>
+            <button type="button" (click)="clearCart()" [disabled]="clearing()" class="font-semibold text-red-600 hover:underline">
+              @if (clearing()) { <i class="fa-solid fa-spinner fa-spin me-1"></i> } @else { <i class="fa-regular fa-trash-can me-1"></i> }
+              Clear cart
+            </button>
+          </div>
+        </div>
+
+        <!-- ===== Summary ===== -->
+        <aside class="card h-fit p-6 lg:sticky lg:top-28">
+          <h2 class="text-xl font-bold text-gray-900">Order summary</h2>
+
+          <form (submit)="$event.preventDefault(); applyCoupon()" class="mt-5 flex gap-2">
+            <input [formControl]="coupon" class="form-input py-2.5" placeholder="Coupon code" aria-label="Coupon" />
+            <button type="submit" class="btn-outline px-4 py-2.5" [disabled]="applyingCoupon() || !coupon.value.trim()">
+              @if (applyingCoupon()) { <i class="fa-solid fa-spinner fa-spin"></i> } Apply
+            </button>
+          </form>
+
+          <dl class="mt-6 space-y-3 text-sm">
+            <div class="flex justify-between"><dt class="text-gray-500">Subtotal ({{ itemsCount() }})</dt><dd class="font-semibold">{{ subtotal() }} EGP</dd></div>
+            @if (cart()?.totalPriceAfterDiscount) {
+              <div class="flex justify-between text-primary-600"><dt>Discount</dt><dd class="font-semibold">-{{ subtotal() - total() }} EGP</dd></div>
+            }
+            <div class="flex justify-between"><dt class="text-gray-500">Shipping</dt><dd class="font-semibold">{{ shipping() ? shipping() + ' EGP' : 'Free' }}</dd></div>
+          </dl>
+          @if (shipping()) {
+            <p class="mt-3 rounded-lg bg-primary-50 px-3 py-2 text-xs text-primary-700">Add more to get free shipping ({{ 500 - subtotal() }} EGP)</p>
+          }
+          <div class="mt-5 flex justify-between border-t border-gray-100 pt-5 text-lg font-bold">
+            <span>Total</span><span class="text-primary-600">{{ total() + shipping() }} EGP</span>
+          </div>
+
+          <a routerLink="/checkout" class="btn-primary mt-6 w-full"><i class="fa-solid fa-lock"></i> Proceed to checkout</a>
+          <div class="mt-4 flex justify-center gap-3 text-2xl text-gray-400">
+            <i class="fa-brands fa-cc-visa"></i><i class="fa-brands fa-cc-mastercard"></i><i class="fa-solid fa-money-bill-wave"></i>
+          </div>
+        </aside>
+      </div>
+    }
+  </div>
+</section>

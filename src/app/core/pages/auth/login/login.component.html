@@ -1,0 +1,49 @@
+<div class="text-center">
+  <h1 class="text-2xl font-bold"><span class="text-primary-600">Fresh</span>Cart</h1>
+  <h2 class="mt-2 text-2xl font-bold text-gray-900">Welcome Back!</h2>
+  <p class="mt-1 text-sm text-gray-500">Sign in to continue your fresh shopping experience</p>
+</div>
+
+<form [formGroup]="form" (ngSubmit)="submit()" class="mt-8 space-y-5" novalidate>
+  <div>
+    <label for="email" class="form-label">Email address</label>
+    <input id="email" type="email" formControlName="email" class="form-input" placeholder="name@example.com" [class.border-red-500]="invalid('email')" autocomplete="email" />
+    @if (invalid('email')) {
+      <p class="form-error">
+        @if (form.controls.email.hasError('required')) { Email is required } @else { Please enter a valid email }
+      </p>
+    }
+  </div>
+
+  <div>
+    <div class="flex items-center justify-between">
+      <label for="password" class="form-label">Password</label>
+      <a routerLink="/forget-password" class="mb-1.5 text-sm font-medium text-primary-600 hover:underline">Forgot password?</a>
+    </div>
+    <div class="relative">
+      <input id="password" [type]="showPassword() ? 'text' : 'password'" formControlName="password" class="form-input pe-12" placeholder="••••••••" [class.border-red-500]="invalid('password')" autocomplete="current-password" />
+      <button type="button" (click)="showPassword.set(!showPassword())" class="absolute end-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600" aria-label="Show password">
+        <i class="fa-regular" [class.fa-eye]="!showPassword()" [class.fa-eye-slash]="showPassword()"></i>
+      </button>
+    </div>
+    @if (invalid('password')) {
+      <p class="form-error">Password is required</p>
+    }
+  </div>
+
+  @if (errorMsg()) {
+    <div class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
+      <i class="fa-solid fa-circle-exclamation me-1.5"></i>{{ errorMsg() }}
+    </div>
+  }
+
+  <button type="submit" class="btn-primary w-full" [disabled]="isLoading()">
+    @if (isLoading()) { <i class="fa-solid fa-spinner fa-spin"></i> }
+    Sign In
+  </button>
+</form>
+
+<p class="mt-6 text-center text-sm text-gray-600">
+  New to FreshCart?
+  <a routerLink="/register" class="font-semibold text-primary-600 hover:underline">Create account</a>
+</p>

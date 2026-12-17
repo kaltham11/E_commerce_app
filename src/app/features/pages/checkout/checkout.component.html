@@ -1,0 +1,125 @@
+<section class="bg-gray-50 py-10">
+  <div class="container-x">
+    <nav class="mb-4 text-sm text-gray-500">
+      <a routerLink="/home" class="hover:text-primary-600">Home</a> /
+      <a routerLink="/cart" class="hover:text-primary-600">Cart</a> /
+      <span class="text-gray-900">Checkout</span>
+    </nav>
+    <h1 class="mb-8 flex items-center gap-3 text-3xl font-bold text-gray-900">
+      <span class="flex h-12 w-12 items-center justify-center rounded-xl bg-primary-600 text-white"><i class="fa-solid fa-receipt"></i></span>
+      Checkout
+    </h1>
+
+    <form [formGroup]="form" (ngSubmit)="placeOrder()" class="grid gap-8 lg:grid-cols-3" novalidate>
+      <div class="space-y-6 lg:col-span-2">
+        <!-- ===== Shipping address ===== -->
+        <div class="card p-6">
+          <h2 class="flex items-center gap-2 text-xl font-bold text-gray-900"><i class="fa-solid fa-location-dot text-primary-600"></i> Shipping address</h2>
+
+          @if (addresses().length) {
+            <p class="mt-4 text-sm font-semibold text-gray-700">Your saved addresses</p>
+            <div class="mt-2 grid gap-3 sm:grid-cols-2">
+              @for (a of addresses(); track a._id) {
+                <button type="button" (click)="useAddress(a._id)" class="rounded-xl border p-4 text-start transition hover:border-primary-600" [class.border-primary-600]="selectedAddress() === a._id" [class.bg-primary-50]="selectedAddress() === a._id" [class.border-gray-200]="selectedAddress() !== a._id">
+                  <p class="font-semibold text-gray-900"><i class="fa-solid fa-house me-1.5 text-primary-600"></i>{{ a.name }}</p>
+                  <p class="mt-1 text-sm text-gray-600">{{ a.details }}, {{ a.city }}</p>
+                  <p class="text-sm text-gray-500">{{ a.phone }}</p>
+                </button>
+              }
+            </div>
+            <p class="mt-5 text-sm text-gray-500">Or enter a new address:</p>
+          }
+
+          <div class="mt-4 grid gap-4 sm:grid-cols-2">
+            <div class="sm:col-span-2">
+              <label for="details" class="form-label">Address details</label>
+              <input id="details" formControlName="details" class="form-input" placeholder="Street, building, apartment" [class.border-red-500]="invalid('details')" />
+              @if (invalid('details')) { <p class="form-error">Please enter your address</p> }
+            </div>
+            <div>
+              <label for="city" class="form-label">City</label>
+              <input id="city" formControlName="city" class="form-input" placeholder="Cairo" [class.border-red-500]="invalid('city')" />
+              @if (invalid('city')) { <p class="form-error">City is required</p> }
+            </div>
+            <div>
+              <label for="phone" class="form-label">Phone</label>
+              <input id="phone" type="tel" formControlName="phone" class="form-input" placeholder="01012345678" [class.border-red-500]="invalid('phone')" />
+              @if (invalid('phone')) { <p class="form-error">Enter an Egyptian mobile number</p> }
+            </div>
+            <div>
+              <label for="postalCode" class="form-label">Postal code <span class="font-normal text-gray-400">(optional)</span></label>
+              <input id="postalCode" formControlName="postalCode" class="form-input" placeholder="12345" />
+            </div>
+            <div class="flex flex-col justify-end gap-2">
+              <label class="flex items-center gap-2 text-sm text-gray-700">
+                <input type="checkbox" formControlName="save" class="rounded border-gray-300 text-primary-600 focus:ring-primary-600" />
+                Save this address for next time
+              </label>
+              @if (form.controls.save.value) {
+                <input formControlName="addressName" class="form-input py-2 text-sm" placeholder="Name (Home, Work...)" aria-label="Address name" />
+              }
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== Payment ===== -->
+        <div class="card p-6">
+          <h2 class="flex items-center gap-2 text-xl font-bold text-gray-900"><i class="fa-solid fa-wallet text-primary-600"></i> Payment method</h2>
+          <div class="mt-4 grid gap-3 sm:grid-cols-2">
+            <button type="button" (click)="payment.set('cash')" class="flex items-start gap-3 rounded-xl border p-4 text-start transition" [class.border-primary-600]="payment() === 'cash'" [class.bg-primary-50]="payment() === 'cash'" [class.border-gray-200]="payment() !== 'cash'">
+              <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-xl text-primary-600 shadow-sm"><i class="fa-solid fa-money-bill-wave"></i></span>
+              <span>
+                <span class="block font-semibold text-gray-900">Cash on delivery</span>
+                <span class="text-sm text-gray-500">Pay when your order arrives</span>
+              </span>
+              @if (payment() === 'cash') { <i class="fa-solid fa-circle-check ms-auto text-primary-600"></i> }
+            </button>
+            <button type="button" (click)="payment.set('online')" class="flex items-start gap-3 rounded-xl border p-4 text-start transition" [class.border-primary-600]="payment() === 'online'" [class.bg-primary-50]="payment() === 'online'" [class.border-gray-200]="payment() !== 'online'">
+              <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-xl text-primary-600 shadow-sm"><i class="fa-regular fa-credit-card"></i></span>
+              <span>
+                <span class="block font-semibold text-gray-900">Pay online</span>
+                <span class="text-sm text-gray-500">Card payment with Stripe</span>
+              </span>
+              @if (payment() === 'online') { <i class="fa-solid fa-circle-check ms-auto text-primary-600"></i> }
+            </button>
+          </div>
+          @if (payment() === 'online') {
+            <p class="mt-4 rounded-xl bg-blue-50 px-4 py-3 text-sm text-blue-700"><i class="fa-solid fa-circle-info me-1.5"></i>You will be taken to the secure Stripe page to pay, then brought back to your orders.</p>
+          }
+        </div>
+      </div>
+
+      <!-- ===== Summary ===== -->
+      <aside class="card h-fit p-6 lg:sticky lg:top-28">
+        <h2 class="text-xl font-bold text-gray-900">Order summary</h2>
+        @if (isLoading()) {
+          <div class="mt-4 h-40 animate-pulse rounded-xl bg-gray-100"></div>
+        } @else {
+          <ul class="mt-4 max-h-72 divide-y divide-gray-100 overflow-y-auto">
+            @for (item of items(); track item._id) {
+              <li class="flex items-center gap-3 py-3">
+                <img [src]="item.product.imageCover" [alt]="item.product.title" class="h-14 w-14 rounded-lg bg-gray-50 object-contain" />
+                <div class="flex-1 text-sm">
+                  <p class="line-clamp-1 font-medium text-gray-900">{{ item.product.title }}</p>
+                  <p class="text-gray-500">× {{ item.count }}</p>
+                </div>
+                <p class="text-sm font-semibold">{{ item.price * item.count }} EGP</p>
+              </li>
+            }
+          </ul>
+          <div class="mt-4 flex justify-between border-t border-gray-100 pt-4 text-lg font-bold">
+            <span>Total</span><span class="text-primary-600">{{ total() }} EGP</span>
+          </div>
+        }
+        @if (errorMsg()) {
+          <div class="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">{{ errorMsg() }}</div>
+        }
+        <button type="submit" class="btn-primary mt-6 w-full" [disabled]="placing() || isLoading()">
+          @if (placing()) { <i class="fa-solid fa-spinner fa-spin"></i> } @else { <i class="fa-solid fa-lock"></i> }
+          {{ payment() === 'cash' ? 'Place order' : 'Continue to payment' }}
+        </button>
+        <a routerLink="/cart" class="mt-3 block text-center text-sm font-semibold text-primary-600 hover:underline">Back to cart</a>
+      </aside>
+    </form>
+  </div>
+</section>

@@ -1,0 +1,92 @@
+<app-page-header title="All Products" subtitle="Explore our complete product collection" icon="fa-box-open" [crumbs]="[{ label: 'All Products' }]" />
+
+<section class="container-x py-8">
+  <div class="grid gap-8 lg:grid-cols-4">
+    <!-- ===== Filters ===== -->
+    <aside class="lg:col-span-1">
+      <button type="button" (click)="filtersOpen.set(!filtersOpen())" class="btn-outline mb-4 w-full lg:hidden">
+        <i class="fa-solid fa-sliders"></i> Filters
+      </button>
+      <div class="space-y-6 lg:block" [class.hidden]="!filtersOpen()">
+        <div class="card p-5">
+          <h3 class="mb-3 font-semibold text-gray-900">Categories</h3>
+          <ul class="max-h-64 space-y-1 overflow-y-auto text-sm">
+            <li>
+              <button type="button" (click)="setFilter({ category: null })" class="w-full rounded-lg px-3 py-1.5 text-start hover:bg-gray-50" [class.bg-primary-50]="!category()" [class.text-primary-700]="!category()">All</button>
+            </li>
+            @for (c of categories(); track c._id) {
+              <li>
+                <button type="button" (click)="setFilter({ category: c._id })" class="w-full rounded-lg px-3 py-1.5 text-start hover:bg-gray-50" [class.bg-primary-50]="category() === c._id" [class.text-primary-700]="category() === c._id">{{ c.name }}</button>
+              </li>
+            }
+          </ul>
+        </div>
+
+        <div class="card p-5">
+          <h3 class="mb-3 font-semibold text-gray-900">Brands</h3>
+          <select class="form-input text-sm" #brandBox (change)="setFilter({ brand: brandBox.value })" aria-label="Brand">
+            <option value="" [selected]="!brand()">All</option>
+            @for (b of brands(); track b._id) {
+              <option [value]="b._id" [selected]="b._id === brand()">{{ b.name }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="card p-5">
+          <h3 class="mb-3 font-semibold text-gray-900">Price (EGP)</h3>
+          <form [formGroup]="priceForm" (ngSubmit)="applyPrice()" class="flex items-center gap-2">
+            <input type="number" min="0" formControlName="min" class="form-input px-3 py-2 text-sm" placeholder="Min" aria-label="Min price" />
+            <span class="text-gray-400">–</span>
+            <input type="number" min="0" formControlName="max" class="form-input px-3 py-2 text-sm" placeholder="Max" aria-label="Max price" />
+            <button type="submit" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-600 text-white hover:bg-primary-700" aria-label="Apply"><i class="fa-solid fa-check"></i></button>
+          </form>
+        </div>
+
+        @if (hasFilters()) {
+          <button type="button" (click)="clearAll()" class="btn-outline w-full text-red-600"><i class="fa-solid fa-xmark"></i> Clear filters</button>
+        }
+      </div>
+    </aside>
+
+    <!-- ===== Results ===== -->
+    <div class="lg:col-span-3">
+      <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2 text-sm text-gray-600">
+          <span>Showing <b>{{ total() }}</b> products</span>
+          @if (keyword()) {
+            <span class="rounded-full bg-gray-100 px-3 py-1">“{{ keyword() }}” <button type="button" (click)="setFilter({ keyword: null })" aria-label="Remove"><i class="fa-solid fa-xmark ms-1"></i></button></span>
+          }
+          @if (category()) {
+            <span class="rounded-full bg-primary-50 px-3 py-1 text-primary-700">{{ nameOf(categories(), category()) }} <button type="button" (click)="setFilter({ category: null })" aria-label="Remove"><i class="fa-solid fa-xmark ms-1"></i></button></span>
+          }
+          @if (brand()) {
+            <span class="rounded-full bg-primary-50 px-3 py-1 text-primary-700">{{ nameOf(brands(), brand()) }} <button type="button" (click)="setFilter({ brand: null })" aria-label="Remove"><i class="fa-solid fa-xmark ms-1"></i></button></span>
+          }
+        </div>
+        <select class="form-input w-auto py-2 text-sm" #sortBox (change)="setFilter({ sort: sortBox.value })" aria-label="Sort">
+          @for (o of sortOptions; track o.value) {
+            <option [value]="o.value" [selected]="o.value === sort()">{{ o.label }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
+        @if (isLoading()) {
+          <app-product-skeleton [count]="8" />
+        } @else {
+          @for (product of products(); track product._id) {
+            <app-product-card [product]="product" />
+          } @empty {
+            <div class="col-span-full py-16 text-center">
+              <i class="fa-solid fa-magnifying-glass text-5xl text-gray-300"></i>
+              <p class="mt-4 text-lg font-semibold text-gray-700">No products found</p>
+              <button type="button" (click)="clearAll()" class="btn-primary mt-5">Clear filters</button>
+            </div>
+          }
+        }
+      </div>
+
+      <app-pagination [current]="page()" [pages]="pages()" (pageChange)="goToPage($event)" />
+    </div>
+  </div>
+</section>

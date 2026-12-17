@@ -1,0 +1,37 @@
+@if (notFound()) {
+  <section class="container-x py-24 text-center">
+    <i class="fa-solid fa-tags text-6xl text-gray-300"></i>
+    <h1 class="mt-4 text-2xl font-bold">Brand not found</h1>
+    <a routerLink="/brands" class="btn-primary mt-6">Brands</a>
+  </section>
+} @else {
+  <app-page-header [title]="brand()?.name ?? '...'" subtitle="All products from this brand" [image]="brand()?.image ?? ''" gradient="from-violet-600 to-purple-500" [crumbs]="crumbs()" />
+
+  <section class="container-x py-8">
+    <div class="mb-5 flex items-center justify-between gap-3">
+      <p class="text-sm text-gray-600">Showing <b>{{ total() }}</b> products</p>
+      <select class="form-input w-auto py-2 text-sm" #sortBox (change)="changeSort(sortBox.value)" aria-label="Sort">
+        <option value="" [selected]="!sort()">Default</option>
+        <option value="-sold" [selected]="sort() === '-sold'">Best selling</option>
+        <option value="price" [selected]="sort() === 'price'">Price: low to high</option>
+        <option value="-price" [selected]="sort() === '-price'">Price: high to low</option>
+      </select>
+    </div>
+    <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
+      @if (isLoading()) {
+        <app-product-skeleton [count]="10" />
+      } @else {
+        @for (product of products(); track product._id) {
+          <app-product-card [product]="product" />
+        } @empty {
+          <div class="col-span-full py-16 text-center">
+            <i class="fa-solid fa-box-open text-5xl text-gray-300"></i>
+            <p class="mt-4 text-lg font-semibold text-gray-700">This brand has no products yet</p>
+            <a routerLink="/brands" class="btn-primary mt-5">Brands</a>
+          </div>
+        }
+      }
+    </div>
+    <app-pagination [current]="page()" [pages]="pages()" (pageChange)="goToPage($event)" />
+  </section>
+}

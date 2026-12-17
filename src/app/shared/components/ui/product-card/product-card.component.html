@@ -1,0 +1,52 @@
+<div class="group relative flex h-full flex-col rounded-2xl border border-gray-100 bg-white p-4 transition hover:-translate-y-1 hover:shadow-lg">
+  @if (discount()) {
+    <span class="absolute start-3 top-3 z-10 rounded-md bg-red-500 px-2 py-0.5 text-xs font-bold text-white">-{{ discount() }}%</span>
+  }
+
+  <!-- side actions -->
+  <div class="absolute end-3 top-3 z-10 flex flex-col gap-2">
+    <button type="button" (click)="toggleWishlist()" [disabled]="toggling()" class="flex h-8 w-8 items-center justify-center rounded-full bg-white shadow transition hover:text-red-500" [class.text-red-500]="inWishlist()" [class.text-gray-500]="!inWishlist()" [attr.aria-label]="inWishlist() ? 'Remove from wishlist' : 'Add to wishlist'">
+      @if (toggling()) {
+        <i class="fa-solid fa-spinner fa-spin text-sm"></i>
+      } @else {
+        <i class="fa-heart text-sm" [class.fa-solid]="inWishlist()" [class.fa-regular]="!inWishlist()"></i>
+      }
+    </button>
+    <a [routerLink]="['/products', product()._id]" class="flex h-8 w-8 items-center justify-center rounded-full bg-white text-gray-500 shadow transition hover:text-primary-600" aria-label="Quick view">
+      <i class="fa-regular fa-eye text-sm"></i>
+    </a>
+  </div>
+
+  <a [routerLink]="['/products', product()._id]" class="block">
+    <img [src]="product().imageCover" [alt]="product().title" loading="lazy" class="mx-auto h-56 w-full rounded-xl object-contain transition duration-300 group-hover:scale-105" />
+  </a>
+
+  <div class="mt-4 flex flex-1 flex-col">
+    <p class="text-xs text-gray-500">{{ product().category.name }}</p>
+    <a [routerLink]="['/products', product()._id]" class="mt-1 line-clamp-1 font-semibold text-gray-900 hover:text-primary-600" [title]="product().title">
+      {{ product().title }}
+    </a>
+    <div class="mt-1.5 flex items-center gap-1.5 text-xs text-gray-500">
+      <app-stars [rating]="product().ratingsAverage" />
+      <span>{{ product().ratingsAverage }} ({{ product().ratingsQuantity }})</span>
+    </div>
+
+    <div class="mt-auto flex items-end justify-between pt-3">
+      <div>
+        @if (product().priceAfterDiscount) {
+          <p class="text-lg font-bold text-primary-600">{{ product().priceAfterDiscount }} EGP</p>
+          <p class="text-xs text-gray-400 line-through">{{ product().price }} EGP</p>
+        } @else {
+          <p class="text-lg font-bold text-gray-900">{{ product().price }} EGP</p>
+        }
+      </div>
+      <button type="button" (click)="addToCart()" [disabled]="adding()" class="flex h-10 w-10 items-center justify-center rounded-full bg-primary-600 text-white shadow transition hover:bg-primary-700 disabled:opacity-60" aria-label="Add to cart">
+        @if (adding()) {
+          <i class="fa-solid fa-spinner fa-spin"></i>
+        } @else {
+          <i class="fa-solid fa-plus"></i>
+        }
+      </button>
+    </div>
+  </div>
+</div>
